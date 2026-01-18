@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Argamax - Sistema Mobile</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      color: #1a2a4a;
+    }
+    .container {
+      padding: 20px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .logo img {
+      max-width: 180px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 15px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #1a3d8f;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:active { opacity: 0.9; }
+    .hidden { display: none; }
+
+    .radio-group {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: normal;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .metric {
+      font-size: 28px;
+      font-weight: bold;
+      color: #f2c200;
+    }
+    .metric-label {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .row > * { flex: 1; }
+
+    .hint {
+      font-size: 12px;
+      color: #666;
+      margin-top: -10px;
+      margin-bottom: 12px;
+    }
+
+    .error {
+      background: #ffe8e8;
+      border: 1px solid #ffb3b3;
+      color: #7a0000;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .success {
+      background: #e9fff1;
+      border: 1px solid #b6ffd0;
+      color: #0a5c2a;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .small-btn {
+      padding: 12px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .toolbar button {
+      flex: 1;
+      background: #0f2f75;
+    }
+
+    .muted {
+      color: #667;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA 1 - LOGIN -->
+  <div id="login" class="container">
+    <div class="logo">
+      <img src="logo.png" alt="Argamax" />
+    </div>
+    <h2>Login</h2>
+
+    <div id="loginMsg"></div>
+
+    <label for="usuario">Usuário</label>
+    <input type="text" id="usuario" placeholder="Digite seu usuário" autocomplete="username" />
+
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" placeholder="Digite sua senha" autocomplete="current-password" />
+
+    <button id="btnEntrar">Entrar</button>
+    <p class="hint">Dica: use <b>pedro.dev</b> ou <b>francisco</b> com senha <b>741852</b>.</p>
+  </div>
+
+  <!-- TELA 2 - DADOS DE ACESSO / CLIENTE -->
+  <div id="cadastro" class="container hidden">
+    <h2>Dados de Acesso</h2>
+
+    <div id="cadastroMsg"></div>
+
+    <div class="card">
+      <label for="buscarCliente">Encontrar Cliente</label>
+      <input type="text" id="buscarCliente" placeholder="Nome, CPF ou CNPJ" />
+      <div class="toolbar">
+        <button id="btnBuscarCliente" class="small-btn">Buscar</button>
+        <button id="btnLimpar" class="small-btn" type="button">Limpar</button>
+      </div>
+      <p class="hint">Ao encontrar, os campos abaixo serão preenchidos automaticamente.</p>
+      <div id="resultadoCliente" class="muted"></div>
+    </div>
+
+    <label for="perfil">Perfil do Cliente</label>
+    <select id="perfil">
+      <option>Dono da empresa</option>
+      <option>Gerente</option>
+      <option>Comprador</option>
+    </select>
+
+    <label>Tipo</label>
+    <div class="radio-group">
+      <label class="radio-item"><input type="radio" id="tipoPF" name="tipo" value="PF" checked /> Pessoa Física</label>
+      <label class="radio-item"><input type="radio" id="tipoPJ" name="tipo" value="PJ" /> Pessoa Jurídica</label>
+    </div>
+
+    <label for="nome">Nome (Pessoa/Empresa)</label>
+    <input type="text" id="nome" placeholder="Digite o nome" />
+
+    <label for="cpfCnpj">CPF / CNPJ</label>
+    <input type="text" id="cpfCnpj" placeholder="Digite o CPF ou CNPJ" />
+
+    <label for="endereco">Endereço</label>
+    <input type="text" id="endereco" placeholder="Rua, bairro, cidade" />
+
+    <div class="row">
+      <div>
+        <label for="telFixo">Telefone Fixo</label>
+        <input type="text" id="telFixo" placeholder="(00) 0000-0000" />
+      </div>
+      <div>
+        <label for="telMovel">Móvel (WhatsApp)</label>
+        <input type="text" id="telMovel" placeholder="(00) 90000-0000" />
+      </div>
+    </div>
+
+    <button id="btnAcessar">Acessar Sistema</button>
+    <button id="btnSairCadastro" style="margin-top:10px;background:#555;">Sair</button>
+  </div>
+
+  <!-- TELA 3 - ESTOQUE E VENDAS -->
+  <div id="dashboard" class="container hidden">
+    <h2>Painel Argamax</h2>
+
+    <div id="dashMsg"></div>
+
+    <div class="card">
+      <div id="mEstoque" class="metric">—</div>
+      <div class="metric-label">Itens em estoque</div>
+    </div>
+
+    <div class="card">
+      <div id="mVendas" class="metric">—</div>
+      <div class="metric-label">Vendas realizadas</div>
+    </div>
+
+    <button id="btnAtualizar">Atualizar números</button>
+    <button id="btnSair" style="margin-top:10px;background:#555;">Sair</button>
+  </div>
+
+  <script>
+    // ✅ API real (EC2)
+    const API_BASE = 'http://98.93.255.156:3000';
+
+    // helpers
+    const $ = (id) => document.getElementById(id);
+
+    function setMsg(containerId, type, text) {
+      const el = $(containerId);
+      if (!el) return;
+      if (!text) { el.innerHTML = ''; return; }
+      el.innerHTML = `<div class="${type}">${text}</div>`;
+    }
+
+    function showScreen(screenId) {
+      ['login','cadastro','dashboard'].forEach(id => $(id).classList.add('hidden'));
+      $(screenId).classList.remove('hidden');
+    }
+
+    function saveToken(token) {
+      localStorage.setItem('ARGAMAX_TOKEN', token);
+    }
+    function getToken() {
+      return localStorage.getItem('ARGAMAX_TOKEN');
+    }
+    function clearToken() {
+      localStorage.removeItem('ARGAMAX_TOKEN');
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+      const token = getToken();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      const contentType = res.headers.get('content-type') || '';
+
+      let body;
+      if (contentType.includes('application/json')) {
+        body = await res.json().catch(() => ({}));
+      } else {
+        body = await res.text().catch(() => '');
+      }
+
+      if (!res.ok) {
+        const msg = (body && body.message) ? body.message : (typeof body === 'string' ? body : `Erro HTTP ${res.status}`);
+        throw new Error(msg);
+      }
+      return body;
+    }
+
+    function limparCamposCliente() {
+      $('nome').value = '';
+      $('cpfCnpj').value = '';
+      $('endereco').value = '';
+      $('telFixo').value = '';
+      $('telMovel').value = '';
+      $('perfil').value = 'Dono da empresa';
+      $('tipoPF').checked = true;
+      $('resultadoCliente').innerHTML = '';
+      $('buscarCliente').value = '';
+      setMsg('cadastroMsg', '', '');
+    }
+
+    function preencherCamposCliente(cliente) {
+      // cliente pode vir com nomes diferentes dependendo do backend
+      $('nome').value = cliente.nome ?? cliente.nome_empresa ?? cliente.empresa ?? '';
+      $('cpfCnpj').value = cliente.cpf_cnpj ?? cliente.cpfCnpj ?? '';
+      $('endereco').value = cliente.endereco ?? '';
+      $('telFixo').value = cliente.tel_fixo ?? cliente.telFixo ?? '';
+      $('telMovel').value = cliente.tel_movel ?? cliente.telMovel ?? '';
+
+      const tipo = (cliente.tipo ?? '').toUpperCase();
+      if (tipo === 'PJ') $('tipoPJ').checked = true;
+      else $('tipoPF').checked = true;
+
+      if (cliente.perfil) {
+        // mantém exatamente como opções do select
+        const perfis = ['Dono da empresa','Gerente','Comprador'];
+        const match = perfis.find(p => p.toLowerCase() === String(cliente.perfil).toLowerCase());
+        if (match) $('perfil').value = match;
+      }
+    }
+
+    // LOGIN REAL
+    async function fazerLogin() {
+      setMsg('loginMsg', '', '');
+      const usuario = $('usuario').value.trim();
+      const senha = $('senha').value.trim();
+
+      if (!usuario || !senha) {
+        setMsg('loginMsg', 'error', 'Preencha usuário e senha.');
+        return;
+      }
+
+      try {
+        const data = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ usuario, senha })
+        });
+
+        if (!data || !data.token) {
+          throw new Error('Login ok, mas token não retornou.');
+        }
+
+        saveToken(data.token);
+        setMsg('loginMsg', 'success', 'Login realizado com sucesso.');
+        showScreen('cadastro');
+      } catch (err) {
+        setMsg('loginMsg', 'error', `Falha no login: ${err.message}`);
+      }
+    }
+
+    // BUSCAR CLIENTE (API) e preencher automaticamente
+    async function buscarCliente() {
+      setMsg('cadastroMsg', '', '');
+      const termo = $('buscarCliente').value.trim();
+      if (!termo) {
+        setMsg('cadastroMsg', 'error', 'Digite um termo para buscar (nome, CPF ou CNPJ).');
+        return;
+      }
+
+      try {
+        // backend esperado: GET /clientes?q=...
+        const data = await apiFetch(`/clientes?q=${encodeURIComponent(termo)}`, { method: 'GET' });
+
+        // Aceita 2 formatos: {cliente:{...}} ou array [...]
+        let cliente = null;
+        if (Array.isArray(data)) cliente = data[0] || null;
+        else if (data && data.cliente) cliente = data.cliente;
+        else if (data && data.data) cliente = data.data;
+        else if (data && (data.nome || data.cpf_cnpj || data.cpfCnpj)) cliente = data;
+
+        if (!cliente) {
+          $('resultadoCliente').innerHTML = 'Cliente não encontrado.';
+          return;
+        }
+
+        preencherCamposCliente(cliente);
+        $('resultadoCliente').innerHTML = `<b>Cliente encontrado</b>: ${cliente.nome ?? cliente.nome_empresa ?? cliente.empresa ?? '(sem nome)'}`;
+        setMsg('cadastroMsg', 'success', 'Campos preenchidos automaticamente.');
+      } catch (err) {
+        setMsg('cadastroMsg', 'error', `Erro ao buscar cliente: ${err.message}`);
+      }
+    }
+
+    // DASHBOARD REAL
+    async function carregarDashboard() {
+      setMsg('dashMsg', '', '');
+      try {
+        const data = await apiFetch('/dashboard', { method: 'GET' });
+        const estoque = data.estoque ?? data.itens_estoque ?? data.itens ?? null;
+        const vendas = data.vendas ?? data.vendas_realizadas ?? null;
+
+        $('mEstoque').textContent = (estoque ?? '—');
+        $('mVendas').textContent = (vendas ?? '—');
+      } catch (err) {
+        setMsg('dashMsg', 'error', `Erro ao carregar painel: ${err.message}`);
+      }
+    }
+
+    function irParaDashboard() {
+      showScreen('dashboard');
+      carregarDashboard();
+    }
+
+    function logout() {
+      clearToken();
+      $('senha').value = '';
+      setMsg('loginMsg', '', '');
+      showScreen('login');
+    }
+
+    // Eventos
+    $('btnEntrar').addEventListener('click', fazerLogin);
+    $('btnBuscarCliente').addEventListener('click', buscarCliente);
+    $('btnLimpar').addEventListener('click', limparCamposCliente);
+    $('btnAcessar').addEventListener('click', irParaDashboard);
+    $('btnAtualizar').addEventListener('click', carregarDashboard);
+    $('btnSair').addEventListener('click', logout);
+    $('btnSairCadastro').addEventListener('click', logout);
+
+    // Enter no login
+    $('senha').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') fazerLogin();
+    });
+
+    // Se já tiver token, pula para cadastro
+    if (getToken()) {
+      showScreen('cadastro');
+    }
+  </script>
+</body>
+</html>
